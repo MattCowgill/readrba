@@ -33,9 +33,8 @@ tidy_rba <- function(excel_sheet, series_id = NULL) {
   }
 
   # The RBA introduced an error by omitting the label "Publication date" in one table; this corrects for that
-  row_9_is_date <- excel_sheet[9, 2] %>%
-    lubridate::dmy() %>%
-    lubridate::is.Date()
+  # dmy() returns a Date-classed NA when it can't parse (most tables have an Excel serial here), so check for NA
+  row_9_is_date <- !is.na(suppressWarnings(lubridate::dmy(excel_sheet[[2]][9])))
 
   row_9_label_blank <- is.na(excel_sheet[[1]][9])
 
