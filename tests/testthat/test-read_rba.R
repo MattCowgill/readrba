@@ -132,3 +132,16 @@ test_that("Re-scraping URLs works", {
             Sys.Date() - lubridate::days(7))
 
 })
+
+test_that("the publication date row doesn't trigger parse warnings (#68)", {
+  skip_if_offline()
+  skip_on_cran()
+
+  # A1 stores its publication dates as Excel serials, which used to warn
+  expect_warning(read_rba("a1"), NA)
+
+  # C1.2 has no "Publication date" label in row 9; tidy_rba() supplies it
+  c1_2 <- read_rba("c1.2")
+  expect_true(check_df(c1_2))
+  expect_false(any(is.na(c1_2$pub_date)))
+})
